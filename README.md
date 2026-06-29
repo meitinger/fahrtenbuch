@@ -1,10 +1,17 @@
 # AufBauWerk Fahrtenbuch
 
-Einfache Web-App die ein analoges Fahrtenbuch ersetzt.
+Einfache Web-App zur digitalen Erfassung von Fahrten als Ersatz für ein analoges Fahrtenbuch.
 
-Fahrten können entweder von Entra-authentifizierten Usern oder mittels QR-Code-Scan und Unterschrift eingetragen werden. Entra-User können benannte Rollen zugewiesen werden, welche die Berechtigungen für Fahrzeuge steuern.
+## ✨ Features
 
-## Setup
+- 🔐 Anmeldung über Microsoft Entra ID
+- 📱 Fahrterfassung per QR-Code (ohne Login, zeitlich begrenzt)
+- ✍️ Digitale Unterschrift
+- 🚗 Fahrzeugbasierte Berechtigungen
+- 🏢 Unterstützung von Einrichtungen / Abteilungen
+- 🗑️ Konfigurierbare Lösch- und Nachtragszeiträume
+
+## 🚀 Setup
 
 1. MySQL Datenbank einrichten mittels `./db.sql`.
 2. Fahrzeuge in der Datenbanktabelle `vehicle` anlegen:
@@ -25,14 +32,13 @@ Fahrten können entweder von Entra-authentifizierten Usern oder mittels QR-Code-
    - `./js/settings.mjs` nach [Beispiel](#Clientkonfiguration) anlegen und zumindest folgende Felder anpassen: `DEFAULT_REASONS`, `DEFAULT_ROUTES`, `ENTRA_CLIENT_ID`, `ENTRA_TENANT_ID`
    - `./classes/AufBauWerk/Fahrtenbuch/Settings.php` nach [Beispiel](#Serverkonfiguration) anlegen und zumindest folgende Felder anpassen: `BASE_URL`, `DATABASE_*`, `ENTRA_CLIENT_ID`, `ENTRA_TENANT_ID`
 
-
-## Entwicklung
+## 🛠️ Entwicklung
 
 Änderungen am Quellcode können direkt vorgenommen werden, es ist kein Build-Step erforderlich.
 [Deno](https://deno.com/) und [phpstan](https://phpstan.org/) sollten für Type-Checking installiert sein.
 
+## 📜 Clientkonfiguration
 
-## Clientkonfiguration
 Das folgende Code-Snippet kann als Basis für die eigene `./js/settings.mjs` verwendet werden:
 
 ```javascript
@@ -67,7 +73,8 @@ export const VEHICLE_TYPES = Object.freeze({
 });
 ```
 
-## Serverkonfiguration
+## 🗄️ Serverkonfiguration
+
 Das folgende Code-Snippet kann als Basis für die eigene `./classes/AufBauWerk/Fahrtenbuch/Settings.php` verwendet werden:
 
 ```php
