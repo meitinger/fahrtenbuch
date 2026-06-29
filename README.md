@@ -35,7 +35,7 @@ Fahrten können entweder von Entra-authentifizierten Usern oder mittels QR-Code-
 ## Clientkonfiguration
 Das folgende Code-Snippet kann als Basis für die eigene `./js/settings.mjs` verwendet werden:
 
-```[javascript]
+```javascript
 export const AUTOCOMPLETE_ITEMS = 5;
 export const DEFAULT_REASONS = Object.freeze([
   "Einkauf",
@@ -70,7 +70,7 @@ export const VEHICLE_TYPES = Object.freeze({
 ## Serverkonfiguration
 Das folgende Code-Snippet kann als Basis für die eigene `./classes/AufBauWerk/Fahrtenbuch/Settings.php` verwendet werden:
 
-```[php]
+```php
 namespace AufBauWerk\Fahrtenbuch;
 
 class Settings
