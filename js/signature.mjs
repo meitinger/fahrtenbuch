@@ -649,9 +649,11 @@ export class FormSignature extends BaseSignature {
    */
   #startOrResumeDrawing(offsetX, offsetY) {
     this.#internals.states.add("drawing");
+    const clip = (/** @type {number} */ value) =>
+      Math.max(0, Math.min(1, value));
     const [x, y] = [
-      offsetX / this.canvas.width,
-      offsetY / this.canvas.height,
+      clip(offsetX / this.canvas.width),
+      clip(offsetY / this.canvas.height),
     ];
     if (this.#newLine === null) {
       this.#newLine = [[x, y]];
