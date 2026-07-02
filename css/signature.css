@@ -1,0 +1,26 @@
+:host {
+    display: inline-block;
+    vertical-align: middle;
+    box-sizing: border-box;
+}
+
+:host canvas {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-sizing: border-box;
+    display: block;
+}
+
+:host(form-signature) canvas {
+    cursor: crosshair;
+    touch-action: none;
+    color: ButtonText;
+    background-color: ButtonFace;
+    border: 1px solid ButtonBorder;
+    border-radius: 2px;
+}
+
+:host(form-signature[disabled]) canvas {
+    cursor: not-allowed;
+}

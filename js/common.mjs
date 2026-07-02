@@ -114,7 +114,7 @@ export function createButtonSpinner(message) {
 export function createElement(tagName, options, children) {
   const element = document.createElement(tagName);
   if (options !== undefined) {
-    const { attributes, classList, dataset, style, ...otherOptions } = options;
+    const { attributes, classList, dataset, ...otherOptions } = options;
     Object.assign(element, otherOptions);
     if (attributes !== undefined) {
       for (const [name, value] of Object.entries(attributes)) {
@@ -126,9 +126,6 @@ export function createElement(tagName, options, children) {
     }
     if (dataset !== undefined) {
       Object.assign(element.dataset, dataset);
-    }
-    if (style !== undefined) {
-      Object.assign(element.style, style);
     }
   }
   if (children !== undefined) {

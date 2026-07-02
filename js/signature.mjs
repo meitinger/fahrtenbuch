@@ -121,30 +121,17 @@ class BaseSignature extends HTMLElement {
   constructor() {
     super();
     const shadowRoot = this.attachShadow({ mode: "open" });
-    shadowRoot.appendChild(
-      shadowRoot.ownerDocument.createElement("style"),
-    )
-      .textContent = `
-        :host {
-            display: inline-block;
-            vertical-align: middle;
-            box-sizing: border-box;
-        }
-
-        :host canvas {
-            box-sizing: border-box;
-            display: block;
-        }
-      `;
+    const style = shadowRoot.ownerDocument.createElement("link");
+    style.rel = "stylesheet";
+    style.href = "/css/signature.css";
     this.#canvas = shadowRoot.ownerDocument.createElement("canvas");
     this.#ctx = this.#canvas.getContext("2d");
-    if (this.#ctx === null) {
-      shadowRoot.textContent = "Drawing is not supported.";
-    } else {
-      shadowRoot.appendChild(this.#canvas);
-    }
     this.#lines = [];
     this.#hasError = false;
+    shadowRoot.append(
+      style,
+      this.#ctx === null ? "Drawing is not supported." : this.#canvas,
+    );
   }
 
   /**
@@ -485,25 +472,6 @@ export class FormSignature extends BaseSignature {
 
   constructor() {
     super();
-    const shadowRoot = this.shadowRoot;
-    if (shadowRoot === null) {
-      throw new TypeError("shadowRoot is null");
-    }
-    shadowRoot.appendChild(shadowRoot.ownerDocument.createElement("style"))
-      .textContent = `
-        :host canvas {
-            cursor: crosshair;
-            touch-action: none;
-            background-color: ButtonFace;
-            border: 1px solid ButtonBorder;
-            color: ButtonText;
-            border-radius: 2px;
-        }
-
-        :host([disabled]) canvas {
-            cursor: not-allowed;
-        }
-      `;
     this.#internals = this.attachInternals();
     this.#isDisabled = false;
     this.#newLine = null;
@@ -625,7 +593,6 @@ export class FormSignature extends BaseSignature {
   #onTouchEvent(event) {
     const touch = event.targetTouches.item(0);
     const rect = this.canvas.getBoundingClientRect();
-    this.canvas.getClientRects();
     if (
       this.#isDisabled ||
       touch === null ||

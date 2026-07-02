@@ -70,7 +70,6 @@ function createControl(tagName, options) {
   const input = createElement(tagName, {
     id,
     placeholder: options.label,
-    className: "form-control",
     autocomplete: "off",
     ...options.params,
   });
@@ -145,10 +144,16 @@ function createControl(tagName, options) {
  * @returns {HTMLElement}
  */
 function createInputControl(options) {
-  if (options.params.type !== "checkbox") {
-    return createControl("input", options);
+  const { params, ...otherOptions } = options;
+  if (params.type !== "checkbox") {
+    return createControl("input", {
+      ...otherOptions,
+      params: {
+        className: "form-control",
+        ...params,
+      },
+    });
   } else {
-    const { params, ...otherOptions } = options;
     return createElement("div", { className: "mb-3" }, [
       createControl("input", {
         containerClass: "form-check form-switch",
@@ -159,7 +164,7 @@ function createInputControl(options) {
           attributes: {
             switch: "",
           },
-          ...{ autocomplete: "off" },
+          autocomplete: "off",
           ...params,
         },
       }),
@@ -600,9 +605,7 @@ export class RideDialog extends Dialog {
           params: {
             name: "note",
             maxLength: 60000,
-            style: {
-              height: "calc(5em + 3.5rem + calc(var(--bs-border-width) * 2));",
-            },
+            className: "form-control large-input",
           },
         }),
         createInputControl({
@@ -642,7 +645,7 @@ export class RideDialog extends Dialog {
           width: 330,
           height: 110,
           required: true,
-          style: { height: "inherit" },
+          className: "form-control inherit-height",
         },
       }));
     }

@@ -56,15 +56,6 @@ type ReadonlyProperties<T> = {
   >;
 }[keyof T];
 
-type MethodProperties<T> = {
-  [K in keyof T]-?: IfIndex<
-    K,
-    never,
-    // deno-lint-ignore no-explicit-any
-    Extract<T[K], (...args: any[]) => any> extends never ? never : K
-  >;
-}[keyof T];
-
 type MethodWithoutEventProperties<T> = {
   [K in keyof T]-?: IfIndex<
     K,
@@ -96,11 +87,6 @@ declare global {
       attributes?: Readonly<Record<string, string>>;
       classList?: ReadonlyArray<string>;
       dataset?: Readonly<Record<string, string>>;
-      style?: Omit<
-        Partial<Readonly<CSSStyleDeclaration>>,
-        | ReadonlyProperties<CSSStyleDeclaration>
-        | MethodProperties<CSSStyleDeclaration>
-      >;
     }>;
 
   type BaseRow = Readonly<{ id: number }>;

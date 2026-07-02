@@ -89,8 +89,7 @@ export class MainApp extends HTMLElement {
     super();
     this.#entra = createElement("entra-button");
     this.#vehiclesTable = createElement("vehicles-table", {
-      className: "flex-grow-1 m-3",
-      style: { minHeight: "0" },
+      className: "flex-grow-1 allow-shrink m-3",
     });
   }
 

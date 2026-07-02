@@ -464,22 +464,6 @@ export class RidesTable extends CustomTable {
       ]],
     };
   }
-
-  /**
-   * @override
-   * @returns {void}
-   */
-  connectedCallback() {
-    this.append(
-      createElement("style", {
-        textContent: `
-          .ride-deleted { text-decoration: line-through; color: var(--bs-secondary); }
-          .ride-deleted td { text-decoration: inherit; }
-        `,
-      }),
-    );
-    super.connectedCallback();
-  }
 }
 
 /**
