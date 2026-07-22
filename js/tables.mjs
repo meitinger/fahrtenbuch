@@ -93,7 +93,7 @@ const typeColumn = Object.freeze({
   formatter: (/** @type {string?} */ value) =>
     value === null
       ? null
-      : (/** @type {Record<string,string>} */ (settings.VEHICLE_TYPES)[
+      : (/** @type {Readonly<Record<string,string>>} */ (settings.VEHICLE_TYPES)[
         value
       ] ?? value),
   filterControl: "select",
@@ -270,7 +270,7 @@ export class CustomTable extends HTMLElement {
   getRowFromId(id) {
     return Number.isNaN(id)
       ? null
-      : /** @type{T?}*/ ($(this.table).bootstrapTable(
+      : /** @type {T?}*/ ($(this.table).bootstrapTable(
         "getRowByUniqueId",
         id,
       ) ?? null);

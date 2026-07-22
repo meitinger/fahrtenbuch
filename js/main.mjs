@@ -63,10 +63,16 @@ export class MainApp extends HTMLElement {
     return app;
   }
 
-  /** @type {EntraButton} */
+  /**
+   * @readonly
+   * @type {EntraButton}
+   */
   #entra;
 
-  /** @type {VehiclesTable} */
+  /**
+   * @readonly
+   * @type {VehiclesTable}
+   */
   #vehiclesTable;
 
   /**

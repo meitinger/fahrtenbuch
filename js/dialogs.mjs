@@ -214,7 +214,7 @@ function toDateTimeLocalString(value) {
  */
 function vehicleToString(vehicle) {
   return `${
-    /** @type {Record<string,string>} */ (settings.VEHICLE_TYPES)[
+    /** @type {Readonly<Record<string,string>>} */ (settings.VEHICLE_TYPES)[
       vehicle.type
     ] ?? vehicle.type
   } ${vehicle.name} (${vehicle.plate})`;
