@@ -36,58 +36,43 @@ import { RideToolbar, VehicleToolbar } from "./toolbars.mjs";
 type IfEquals<X, Y, A, B> = (<T>() => T extends X ? 1 : 2) extends
   (<T>() => T extends Y ? 1 : 2) ? A : B;
 
-type IfIndex<K, A, B> = IfEquals<
-  K,
-  string,
-  A,
-  IfEquals<K, number, A, IfEquals<K, symbol, A, B>>
->;
-
-type ReadonlyProperties<T> = {
-  [K in keyof T]-?: IfIndex<
-    K,
-    never,
-    IfEquals<
-      { [P in K]: T[K] },
-      { -readonly [P in K]: T[K] },
-      never,
-      K
-    >
-  >;
-}[keyof T];
-
-type MethodWithoutEventProperties<T> = {
-  [K in keyof T]-?: IfIndex<
-    K,
-    never,
-    // deno-lint-ignore no-explicit-any
-    Extract<T[K], (...args: any[]) => any> extends never ? never : (
-      K extends `on${string}`
+type ValidHtmlElementProperties<T extends HTMLElement> = keyof {
+  [
+    K in keyof T as string extends K ? never // no indices
+      : number extends K ? never
+      : symbol extends K ? never
+      : "attributes" extends K ? never // no special properties
+      : "classList" extends K ? never
+      : "dataset" extends K ? never
+      : "style" extends K ? never
+      : IfEquals<
+        { [P in K]: T[K] },
+        { -readonly [P in K]: T[K] },
         // deno-lint-ignore no-explicit-any
-        ? (Parameters<Extract<T[K], (...args: any[]) => any>> extends [infer A]
-          ? (A extends Event ? never : K)
-          : K)
-        : K
-    )
-  >;
-}[keyof T];
+        Extract<T[K], (...args: any[]) => any> extends never ? K // allow non-functions
+          : (
+            K extends `on${string}`
+              // deno-lint-ignore no-explicit-any
+              ? (Parameters<Extract<T[K], (...args: any[]) => any>> extends
+                [infer A] ? (A extends Event ? K : never) // allow events
+                : never) // no event-named functions with invalid params
+              : never // no normal functions
+          ),
+        never // no readonly properties
+      >
+  ]: T[K];
+};
 
 declare global {
   type HtmlPartial<T extends HTMLElement> =
-    & Omit<
-      Partial<Readonly<T>>,
-      | "attributes"
-      | "classList"
-      | "dataset"
-      | "style"
-      | ReadonlyProperties<T>
-      | MethodWithoutEventProperties<T>
-    >
-    & Readonly<{
-      attributes?: Readonly<Record<string, string>>;
-      classList?: ReadonlyArray<string>;
-      dataset?: Readonly<Record<string, string>>;
-    }>;
+    & Partial<Readonly<Pick<T, ValidHtmlElementProperties<T>>>>
+    & Partial<
+      Readonly<{
+        attributes: Readonly<Record<string, string>>;
+        classList: ReadonlyArray<string>;
+        dataset: Readonly<Record<string, string>>;
+      }>
+    >;
 
   type BaseRow = Readonly<{ id: number }>;
 
