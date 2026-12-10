@@ -25,11 +25,11 @@ import {
   CustomRenderElement,
   getAttributeAsInt,
   ID_TOKEN_HEADER_NAME,
-} from "./common.mjs";
-import { LogDialog, RideDialog } from "./dialogs.mjs";
-import { MainApp } from "./main.mjs";
-import * as settings from "./settings.mjs";
-import * as strings from "./strings.mjs";
+} from "./common.js";
+import { LogDialog, RideDialog } from "./dialogs.js";
+import { MainApp } from "./main.js";
+import * as settings from "./settings.js";
+import * as strings from "./strings.js";
 
 const ATTRIB_ROWID = "rowid";
 
@@ -37,7 +37,7 @@ const ATTRIB_ROWID = "rowid";
  * Base class for all toolbars.
  * @abstract
  * @template {BaseRow} TRow
- * @template {import("./tables.mjs").CustomTable<TRow>} TTable
+ * @template {import("./tables.js").CustomTable<TRow>} TTable
  */
 class CustomToolbar extends CustomRenderElement {
   /** @returns {string[]} */
@@ -124,7 +124,7 @@ class CustomToolbar extends CustomRenderElement {
 
 /**
  * Toolbar for one partical ride.
- * @extends {CustomToolbar<Ride, import("./tables.mjs").RidesTable>}
+ * @extends {CustomToolbar<Ride, import("./tables.js").RidesTable>}
  */
 export class RideToolbar extends CustomToolbar {
   constructor() {
@@ -171,7 +171,7 @@ export class RideToolbar extends CustomToolbar {
 
 /**
  * Toolbar for one partical vehicle.
- * @extends {CustomToolbar<Vehicle, import("./tables.mjs").VehiclesTable>}
+ * @extends {CustomToolbar<Vehicle, import("./tables.js").VehiclesTable>}
  */
 export class VehicleToolbar extends CustomToolbar {
   constructor() {
@@ -258,7 +258,7 @@ export class VehicleToolbar extends CustomToolbar {
    */
   #buildEventHandler(callback) {
     return async (e) => {
-      const button = castElement("button", e.target);
+      const button = castElement("button", e.currentTarget);
       button.disabled = true;
       try {
         await callback();

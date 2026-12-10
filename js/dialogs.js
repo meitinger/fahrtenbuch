@@ -23,10 +23,10 @@ import {
   createButtonSpinner,
   createElement,
   ID_TOKEN_HEADER_NAME,
-} from "./common.mjs";
-import { MainApp } from "./main.mjs";
-import * as settings from "./settings.mjs";
-import * as strings from "./strings.mjs";
+} from "./common.js";
+import { MainApp } from "./main.js";
+import * as settings from "./settings.js";
+import * as strings from "./strings.js";
 
 /** @type {Promise<string[]>} */
 const locationPromise = fetch("/json/location.json")
@@ -414,7 +414,7 @@ export class RideDialog extends Dialog {
         Math.min(Date.now(), getDateValueOr(limit, Number.MAX_SAFE_INTEGER)),
       );
     const trimHandler = (/** @type {Event} */ e) => {
-      const input = castElement("input", e.target);
+      const input = castElement("input", e.currentTarget);
       const oldValue = input.value;
       const newValue = oldValue.trim();
       if (oldValue.length !== newValue.length) {
@@ -493,7 +493,7 @@ export class RideDialog extends Dialog {
             required: true,
             onchange: (e) =>
               endTimeInput.min = getDateTimeLocalMin(
-                new Date(castElement("input", e.target).value),
+                new Date(castElement("input", e.currentTarget).value),
               ),
           },
         }),
@@ -512,7 +512,7 @@ export class RideDialog extends Dialog {
             required: true,
             onchange: (e) =>
               startTimeInput.max = getDateTimeLocalMax(
-                new Date(castElement("input", e.target).value),
+                new Date(castElement("input", e.currentTarget).value),
               ),
           },
         }),
@@ -529,7 +529,7 @@ export class RideDialog extends Dialog {
             required: true,
             onchange: (e) =>
               castElement("input", form.elements.namedItem("endOdometer"))
-                .min = castElement("input", e.target).value,
+                .min = castElement("input", e.currentTarget).value,
           },
         }),
         createInputControl({
@@ -545,7 +545,7 @@ export class RideDialog extends Dialog {
             required: true,
             onchange: (e) =>
               castElement("input", form.elements.namedItem("startOdometer"))
-                .max = castElement("input", e.target).value,
+                .max = castElement("input", e.currentTarget).value,
           },
         }),
         createInputControl({
@@ -579,8 +579,8 @@ export class RideDialog extends Dialog {
                 "input",
                 form.elements.namedItem("reason"),
               );
-              const isBusiness = castElement("input", e.target).checked;
-              reason.disabled = !isBusiness;
+              const isBusiness = castElement("input", e.currentTarget).checked;
+              reason.readOnly = !isBusiness;
               reason.value = isBusiness ? "" : settings.PRIVATE_REASON;
             },
           },

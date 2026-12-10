@@ -20,9 +20,9 @@ import {
   appendListItems,
   createButtonSpinner,
   createElement,
-} from "./common.mjs";
-import * as settings from "./settings.mjs";
-import * as strings from "./strings.mjs";
+} from "./common.js";
+import * as settings from "./settings.js";
+import * as strings from "./strings.js";
 
 const LAST_KNOWN_USER_NAME = "lastKnownUserName";
 const SCOPES = ["openid", "email", "profile"];

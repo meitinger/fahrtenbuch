@@ -60,7 +60,7 @@ export const ride = Object.freeze({
     note: "Notiz",
     qrCodeScanTime: "QR-Scan",
     reason: "Zweck",
-    remoteAddress: "IP-Addresse",
+    remoteAddress: "IP-Adresse",
     route: "Fahrtziel",
     signature: "Unterschrift",
     startOdometer: "Start-KM",
@@ -81,7 +81,7 @@ export const ride = Object.freeze({
     wasCharged: "Geladen/Getankt (<b>nicht</b> am Standort)",
   }),
   messages: Object.freeze({
-    confirmCancelNew: "Sollen alle Eingaben verworden werden?",
+    confirmCancelNew: "Sollen alle Eingaben verworfen werden?",
     confirmDelete: "Soll die Fahrt wirklich gelöscht werden?",
     creatingNew: "Neue Fahrt wird erstellt...",
     deleteFailed: "Konnte die Fahrt nicht löschen.",

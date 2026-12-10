@@ -22,16 +22,16 @@
 /// <reference types="npm:@types/bootstrap@5.2.10" />
 /// <reference types="npm:qr-code-styling@1.9.2" />
 
-import { EntraActiveAccountChangedEvent, EntraButton } from "./entra.mjs";
-import { MainApp } from "./main.mjs";
-import { FormSignature, ImageSignature } from "./signature.mjs";
+import { EntraActiveAccountChangedEvent, EntraButton } from "./entra.js";
+import { MainApp } from "./main.js";
+import { FormSignature, ImageSignature } from "./signature.js";
 import {
   CustomTable,
   NoteButton,
   RidesTable,
   VehiclesTable,
-} from "./tables.mjs";
-import { RideToolbar, VehicleToolbar } from "./toolbars.mjs";
+} from "./tables.js";
+import { RideToolbar, VehicleToolbar } from "./toolbars.js";
 
 type IfEquals<X, Y, A, B> = (<T>() => T extends X ? 1 : 2) extends
   (<T>() => T extends Y ? 1 : 2) ? A : B;

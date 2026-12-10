@@ -16,13 +16,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { createElement } from "./common.mjs";
-import { EntraButton } from "./entra.mjs";
-import * as settings from "./settings.mjs";
-import { FormSignature, ImageSignature } from "./signature.mjs";
-import * as strings from "./strings.mjs";
-import { NoteButton, RidesTable, VehiclesTable } from "./tables.mjs";
-import { RideToolbar, VehicleToolbar } from "./toolbars.mjs";
+import { createElement } from "./common.js";
+import { EntraButton } from "./entra.js";
+import * as settings from "./settings.js";
+import { FormSignature, ImageSignature } from "./signature.js";
+import * as strings from "./strings.js";
+import { NoteButton, RidesTable, VehiclesTable } from "./tables.js";
+import { RideToolbar, VehicleToolbar } from "./toolbars.js";
 
 /**
  * Shows an error message.

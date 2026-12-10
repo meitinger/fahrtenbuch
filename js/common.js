@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import * as strings from "./strings.mjs";
+import * as strings from "./strings.js";
 
 export const ID_TOKEN_HEADER_NAME = "X-ID-TOKEN";
 

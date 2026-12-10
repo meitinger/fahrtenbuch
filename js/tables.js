@@ -22,10 +22,10 @@ import {
   CustomRenderElement,
   getAttributeAsInt,
   ID_TOKEN_HEADER_NAME,
-} from "./common.mjs";
-import { MainApp } from "./main.mjs";
-import * as settings from "./settings.mjs";
-import * as strings from "./strings.mjs";
+} from "./common.js";
+import { MainApp } from "./main.js";
+import * as settings from "./settings.js";
+import * as strings from "./strings.js";
 
 const ATTRIB_PERSONAL = "personal";
 const ATTRIB_TEXT = "text";
@@ -93,9 +93,10 @@ const typeColumn = Object.freeze({
   formatter: (/** @type {string?} */ value) =>
     value === null
       ? null
-      : (/** @type {Readonly<Record<string,string>>} */ (settings.VEHICLE_TYPES)[
-        value
-      ] ?? value),
+      : (/** @type {Readonly<Record<string,string>>} */ (settings
+        .VEHICLE_TYPES)[
+          value
+        ] ?? value),
   filterControl: "select",
   filterData: `json:${JSON.stringify(settings.VEHICLE_TYPES)}`,
   halign: "center",
@@ -138,7 +139,7 @@ export class NoteButton extends CustomRenderElement {
         className: "btn btn-info",
         textContent: "🗒️",
       })),
-      { title: decodeURIComponent(this.text), placement: "left" },
+      { title: this.text, placement: "left" },
     );
   }
 }
@@ -171,11 +172,16 @@ export class CustomTable extends HTMLElement {
   constructor() {
     super();
     this.table = createElement("table");
+    let lastHeight = 0;
     this.#observer = new ResizeObserver((entries) => {
       const height = entries.at(-1)?.contentRect.height ?? 0;
-      if (0 < height) {
-        $(this.table).bootstrapTable("resetView", { height });
-      }
+      if (height <= 0 || height === lastHeight) return;
+      lastHeight = height;
+      requestAnimationFrame(() => {
+        if (this.isConnected) {
+          $(this.table).bootstrapTable("resetView", { height });
+        }
+      });
     });
     this.#refresh = () => $(this.table).bootstrapTable("refresh");
   }
@@ -197,14 +203,44 @@ export class CustomTable extends HTMLElement {
       showExport: true,
       exportTypes: ["json", "xml", "csv", "xlsx"],
       classes: "table table-sm table-bordered table-hover",
-      ajax: async (param) => {
-        const token = await MainApp.instance.entra.acquireToken();
-        $.ajax(
-          token === null ? param : {
-            ...param,
-            headers: { [ID_TOKEN_HEADER_NAME]: token.idToken },
-          },
-        );
+      ajax: (param) => {
+        const notImplemented = () => {
+          throw new Error("not implemented");
+        };
+        MainApp.instance.entra.acquireToken()
+          .then(
+            (token) => {
+              $.ajax(
+                token === null ? param : {
+                  ...param,
+                  headers: { [ID_TOKEN_HEADER_NAME]: token.idToken },
+                },
+              );
+            },
+          )
+          .catch((reason) =>
+            param.error({
+              abort: notImplemented,
+              always: notImplemented,
+              catch: notImplemented,
+              done: notImplemented,
+              fail: notImplemented,
+              getAllResponseHeaders: notImplemented,
+              getResponseHeader: notImplemented,
+              overrideMimeType: notImplemented,
+              pipe: notImplemented,
+              promise: notImplemented,
+              progress: notImplemented,
+              readyState: 0,
+              responseText: String(reason),
+              setRequestHeader: notImplemented,
+              state: () => "rejected",
+              status: 0,
+              statusCode: notImplemented,
+              statusText: String(reason),
+              then: notImplemented,
+            })
+          );
       },
       ...this.buildOptions(),
     };
@@ -252,7 +288,7 @@ export class CustomTable extends HTMLElement {
    * Called when the table is removed from the DOM tree.
    * @returns {void}
    */
-  disconnectCallback() {
+  disconnectedCallback() {
     MainApp.instance.entra.removeEventListener(
       "entra-active-account-changed",
       this.#refresh,
