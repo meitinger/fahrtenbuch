@@ -63,7 +63,7 @@ class Client
         if (!self::$entraUserInitialized) {
             $idToken = $_SERVER['HTTP_X_ID_TOKEN'] ?? null;
             self::$entraUser = \is_string($idToken)
-                ? self::$entraUser = EntraUser::fromIdToken($idToken)
+                ? EntraUser::fromIdToken($idToken)
                 : null;
             self::$entraUserInitialized = true;
         }

@@ -37,8 +37,8 @@ switch (Request::getString('action')) {
             Request::ensureMethodIsGet();
             $vehicle = Request::getVehicle();
             return Response::ok([
-                'routes' => Database::queryStrings('SELECT DISTINCT `route` FROM `ride` WHERE `vehicleId` = ? AND ' . Ride::IS_CLIENT_CONDITION, [$vehicle->id]),
-                'reasons' => Database::queryStrings('SELECT DISTINCT `reason` FROM `ride` WHERE `vehicleId` = ? AND ' . Ride::IS_CLIENT_CONDITION, [$vehicle->id])
+                'routes' => Database::queryStrings('SELECT DISTINCT `route` FROM `ride` WHERE 0 < LENGTH(`route`) AND `vehicleId` = ? AND ' . Ride::IS_CLIENT_CONDITION, [$vehicle->id]),
+                'reasons' => Database::queryStrings('SELECT DISTINCT `reason` FROM `ride` WHERE 0 < LENGTH(`reason`) AND `vehicleId` = ? AND ' . Ride::IS_CLIENT_CONDITION, [$vehicle->id])
             ]);
         }
     case 'myrides': {
@@ -69,7 +69,10 @@ switch (Request::getString('action')) {
         }
     case 'vehicles': {
             Request::ensureMethodIsGet();
-            return Response::ok(Vehicle::getAllAccessible());
+            return Response::ok(array_values(array_filter(
+                Vehicle::getAllActive(),
+                fn($vehicle) => $vehicle->isAccessible()
+            )));
         }
     default:
         return Response::badRequest('unknown action');

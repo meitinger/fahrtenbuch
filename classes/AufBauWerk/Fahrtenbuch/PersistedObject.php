@@ -68,11 +68,17 @@ trait PersistedObject
         if ($orderBy !== null) {
             $query .= " ORDER BY {$orderBy}";
         }
-        if ($limit !== null) {
-            $query .= " LIMIT {$limit}";
-        }
-        if ($offset !== null) {
-            $query .= " OFFSET {$offset}";
+        if ($limit !== null || $offset !== null) {
+            if ($limit === null || $offset === null) {
+                throw new \InvalidArgumentException('limit and offset must both be set');
+            }
+            if ($limit < 1) {
+                throw new \InvalidArgumentException('limit out of range');
+            }
+            if ($offset < 0) {
+                throw new \InvalidArgumentException('offset out of range');
+            }
+            $query .= " LIMIT {$limit} OFFSET {$offset}";
         }
         return $query;
     }

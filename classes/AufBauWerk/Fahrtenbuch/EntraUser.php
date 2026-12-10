@@ -97,7 +97,12 @@ class EntraUser
      */
     public static function fromIdToken(string $idToken): ?EntraUser
     {
-        $token = \Firebase\JWT\JWT::decode($idToken, self::getKeySet());
+        $keySet = self::getKeySet();
+        try {
+            $token = \Firebase\JWT\JWT::decode($idToken, $keySet);
+        } catch (\UnexpectedValueException) {
+            return null;
+        }
         if ($token->iss !== 'https://login.microsoftonline.com/' . Settings::ENTRA_TENANT_ID . '/v2.0') {
             return null;
         }
@@ -113,7 +118,7 @@ class EntraUser
             return null;
         }
         $roles = $token->roles ?? [];
-        if (!Helpers::is_string_array($roles)) {
+        if (!Helpers::isStringArray($roles)) {
             return null;
         }
         return new EntraUser($id, $name, $roles);

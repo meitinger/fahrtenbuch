@@ -37,11 +37,14 @@ class Request
     /**
      * Retrieves the integer value of the URL param with the given name.
      * @param string $name The name of the parameter.
+     * @param int|null $min The minimum allowed value.
+     * @param int|null $max The maximum allowed value.
      * @return int The `int` value.
      */
-    public static function getInt(string $name): int
+    public static function getInt(string $name, ?int $min = null, ?int $max = null): int
     {
-        return self::getOptionalInt($name) ?? Response::badRequest("parameter '{$name}' is missing");
+        return self::getOptionalInt($name, $min, $max)
+            ?? Response::badRequest("parameter '{$name}' is missing");
     }
 
     /**
@@ -51,7 +54,17 @@ class Request
      */
     public static function getString(string $name): string
     {
-        return self::getOptionalString($name) ?? Response::badRequest("parameter '{$name}' is missing");
+        return self::getOptionalString($name)
+            ?? Response::badRequest("parameter '{$name}' is missing");
+    }
+
+    /**
+     * Returns the client time zone offset.
+     * @return int The client's time zone offset in seconds.
+     */
+    public static function getTimeZoneOffset(): int
+    {
+        return self::getInt('timezoneOffset', min: -50400, max: 43200);
     }
 
     /**
@@ -67,20 +80,25 @@ class Request
     /**
      * Retrieves the integer value of the optional URL param with the given name.
      * @param string $name The name of the parameter.
+     * @param int|null $min The minimum allowed value.
+     * @param int|null $max The maximum allowed value.
      * @return int|null The `int` value or `null` if the parameter is missing.
      */
-    public static function getOptionalInt(string $name): ?int
+    public static function getOptionalInt(string $name, ?int $min = null, ?int $max = null): ?int
     {
-        $value = $_GET[$name] ?? '';
-        if ($value === '') {
+        $value = self::getOptionalString($name);
+        if ($value === null) {
             return null;
         }
-        if (\is_int($value)) {
-            return $value;
+        $value = \filter_var($value, \FILTER_VALIDATE_INT, ['flags' => \FILTER_NULL_ON_FAILURE])
+            ?? Response::badRequest("parameter '{$name}' must be an integer");
+        if ($min !== null && $value < $min) {
+            return Response::badRequest("parameter '{$name}' must be at least {$min}");
         }
-        return \is_string($value) && Helpers::is_integer($value)
-            ? (int)$value
-            : Response::badRequest("parameter '{$name}' must be an integer");
+        if ($max !== null && $max < $value) {
+            return Response::badRequest("parameter '{$name}' must be at most {$max}");
+        }
+        return $value;
     }
 
     /**
@@ -90,8 +108,8 @@ class Request
      */
     public static function getOptionalString(string $name): ?string
     {
-        $value = $_GET[$name] ?? '';
-        if ($value === '') {
+        $value = $_GET[$name] ?? null;
+        if ($value === null || $value === '') {
             return null;
         }
         return \is_string($value) ? $value : Response::badRequest("parameter '{$name}' must be a string");
@@ -104,11 +122,11 @@ class Request
      */
     public static function getOptionalUuid(string $name): ?string
     {
-        $value = $_GET[$name] ?? '';
-        if ($value === '') {
+        $value = self::getOptionalString($name);
+        if ($value === null) {
             return null;
         }
-        return \is_string($value) && \preg_match('/^[a-f\d]{8}(-[a-f\d]{4}){4}[a-f\d]{8}$/i', $value) === 1
+        return \preg_match('/^[a-f\d]{8}(-[a-f\d]{4}){4}[a-f\d]{8}$/i', $value) === 1
             ? $value
             : Response::badRequest("parameter '{$name}' must be an UUID");
     }
@@ -119,7 +137,7 @@ class Request
      */
     public static function getVehicle(): Vehicle
     {
-        $vehicle = Vehicle::getById(self::getInt('vehicleId')) ?? Response::notFound();
+        $vehicle = Vehicle::getActiveById(self::getInt('vehicleId')) ?? Response::notFound();
         return $vehicle->isAccessible() ? $vehicle : Response::forbiddenOrUnauthorized();
     }
 }

@@ -27,6 +27,8 @@ class Vehicle
 
     protected static function getJoinQuery(): string
     {
+        // NOTE: We purposely take the last inserted ride as the last ride.
+        //       MAX(...) might otherwise always return one erroneous ride.
         return
             ' LEFT JOIN (
                 SELECT *, ROW_NUMBER() OVER (PARTITION BY `vehicleId` ORDER BY `id` DESC) as `rowNumber`
@@ -41,15 +43,21 @@ class Vehicle
     }
 
     /**
-     * Queries all vehicles that are accessible.
+     * Fetches the vehicle with the given ID.
+     * @return self|null The matching `Vehicle` or `null` if no vehicle with the given ID exists or the vehicle was deleted.
+     */
+    public static function getActiveById(int $id): ?self
+    {
+        return Database::queryObject(self::class, self::buildQuery(where: '`vehicle`.`id` = ? AND `vehicle`.`deleted` IS NULL'), [$id]);
+    }
+
+    /**
+     * Queries all vehicles that are not deleted.
      * @return Vehicle[] An `array` of `Vehicle`.
      */
-    public static function getAllAccessible(): array
+    public static function getAllActive(): array
     {
-        return array_values(array_filter(
-            Database::queryObjects(self::class, self::buildQuery(where: '`vehicle`.`deleted` IS NULL', orderBy: '`vehicle`.`name`')),
-            fn($vehicle) => $vehicle->isAccessible()
-        ));
+        return Database::queryObjects(self::class, self::buildQuery(where: '`vehicle`.`deleted` IS NULL', orderBy: '`vehicle`.`name`'));
     }
 
     /**
@@ -89,6 +97,7 @@ class Vehicle
     #[DateTimeColumnAttribute]
     public ?int $lastClientTime;
 
+    // NOTE: (Soft) deleted rides also count.
     #[CustomSelectAttribute('EXISTS (SELECT * FROM `ride` WHERE `ride`.`vehicleId` = `vehicle`.`id` AND ' . Ride::IS_CLIENT_CONDITION . ')')]
     public bool $hasRides;
 
@@ -110,7 +119,9 @@ class Vehicle
 
     #[IgnoreAttribute]
     public bool $canCreateRide {
-        get => $this->isLastClient || $this->canSignRides || $this->canManageRides;
+        get => ($this->isLastClient && \time() <= ($this->lastClientTime + $this->clientAccessPeriod))
+            || $this->canSignRides
+            || $this->canManageRides;
     }
 
     #[IgnoreAttribute]
@@ -156,10 +167,6 @@ class Vehicle
      */
     public function isAccessible(): bool
     {
-        return
-            $this->hasRides ||
-            $this->isLastClient && \time() <= $this->lastClientTime + $this->clientAccessPeriod ||
-            $this->canSignRides ||
-            $this->canManageRides;
+        return $this->hasRides || $this->canCreateRide;
     }
 }

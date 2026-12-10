@@ -25,6 +25,9 @@ class Ride
 {
     use PersistedObject;
 
+    // NOTE: The matching is not ideal, but a lot of people often use their private phone,
+    //       without being signed in to Entra. To allow corrections later on their PC, we
+    //       also match the full name, but only if the ride was logged on a private device.
     public const string IS_CLIENT_CONDITION = '((`ride`.`clientUuid` <=> @clientUuid AND @clientUuid IS NOT NULL) OR (`ride`.`clientEntraId` <=> @clientEntraId AND @clientEntraId IS NOT NULL) OR (`ride`.`clientEntraId` IS NULL AND `ride`.`driverName` <=> @clientEntraName AND @clientEntraName IS NOT NULL))';
 
     /**
@@ -73,7 +76,8 @@ class Ride
                             break;
                         case 'bool':
                             $filter .= " AND {$propertySql} = ?";
-                            $params[] = \boolval($value);
+                            $params[] = \filter_var($value, \FILTER_VALIDATE_BOOL, ['flags' => \FILTER_NULL_ON_FAILURE])
+                                ?? Response::badRequest("filter value for {$name} is not an boolean");
                             break;
                         case 'int': {
                                 $isLower = LowerBoundAttribute::isSet($property);
@@ -89,12 +93,10 @@ class Ride
                                     $operator = '=';
                                 }
                                 if (DateTimeColumnAttribute::isSet($property)) {
-                                    $date = \DateTime::createFromFormat('!Y-m-d', $value);
-                                    if ($date === false) {
-                                        return Response::badRequest("filter value for {$name} is not a date");
-                                    }
+                                    $date = Helpers::parseDateTime('Y-m-d', $value)
+                                        ?? Response::badRequest("filter value for {$name} is not a date");
                                     $valueSql = 'FROM_UNIXTIME(?)';
-                                    $timestamp = $date->getTimestamp() + Request::getInt('timezoneOffset');
+                                    $timestamp = $date->getTimestamp() + Request::getTimeZoneOffset();
                                     if ($isLower || !$isUpper) {
                                         $params[] = $timestamp;
                                     }
@@ -107,10 +109,8 @@ class Ride
                                     }
                                 } else {
                                     $valueSql = '?';
-                                    if (!Helpers::is_integer($value)) {
-                                        return Response::badRequest("filter value for {$name} is not an integer");
-                                    }
-                                    $params[] = (int)$value;
+                                    $params[] = \filter_var($value, \FILTER_VALIDATE_INT, ['flags' => \FILTER_NULL_ON_FAILURE])
+                                        ?? Response::badRequest("filter value for {$name} is not an integer");
                                 }
                                 $filter .= " AND {$propertySql} {$operator} {$valueSql}";
                                 break;
@@ -132,11 +132,12 @@ class Ride
         }
         $order = Request::getOptionalString('order');
         $desc = $order === null ? ($sort === null) : (\strcasecmp($order, 'desc') === 0);
+        $limit = Request::getOptionalInt('limit', min: 1);
         $query = self::buildQuery(
             where: $filter,
             orderBy: ($sort ?? '`ride`.`id`') . ' ' . ($desc ? 'DESC' : 'ASC'),
-            limit: Request::getOptionalInt('limit'),
-            offset: Request::getOptionalInt('offset')
+            limit: $limit,
+            offset: $limit === null ? null : (Request::getOptionalInt('offset', min: 0) ?? 0),
         );
         return (object) [
             'total' => Database::queryInt("SELECT COUNT(*) FROM `ride` WHERE {$filter}", $params),
@@ -155,8 +156,8 @@ class Ride
      */
     private static function validateSignature(string &$signature, ?string &$error): bool
     {
-        $lines = \json_decode($signature);
-        if (!Helpers::is_signature($lines)) {
+        $lines = \json_decode($signature, associative: false);
+        if (!Helpers::isSignature($lines)) {
             $error = 'signature is invalid';
             return false;
         }
@@ -221,15 +222,13 @@ class Ride
                     break;
                 case 'int':
                     if (DateTimeColumnAttribute::isSet($property)) {
-                        if (!\is_string($value) || ($date = \DateTime::createFromFormat('!Y-m-d\TH:i', $value)) === false) {
+                        if (!\is_string($value) || ($date = Helpers::parseDateTime('Y-m-d\TH:i', $value)) === null) {
                             return Response::badRequest("{$propertyName} is not a datetime string");
                         }
-                        $value = $date->getTimestamp() + Request::getInt('timezoneOffset');
+                        $value = $date->getTimestamp() + Request::getTimeZoneOffset();
                     } else {
-                        if (!\is_string($value) || !Helpers::is_integer($value)) {
-                            return Response::badRequest("{$propertyName} is not an integer");
-                        }
-                        $value = (int)$value;
+                        $value = \filter_var($value, \FILTER_VALIDATE_INT, ['flags' => \FILTER_NULL_ON_FAILURE])
+                            ?? Response::badRequest("{$propertyName} is not an integer");
                     }
                     break;
                 case 'bool':
@@ -392,6 +391,8 @@ class Ride
             $error = 'odometer span invalid';
             return false;
         }
+        // NOTE: Signature are only allowed iff the user is on a private phone.
+        //       Otherwise an Entra sign-in is required.
         if ($this->getVehicle()->canSignRides || $this->getVehicle()->canManageRides) {
             if ($this->signature !== null) {
                 $error = 'signature not allowed';

@@ -24,22 +24,12 @@ namespace AufBauWerk\Fahrtenbuch;
 class Helpers
 {
     /**
-     * Checks if the given value is an integer string.
-     * @param string $value The `string` to check.
-     * @return bool `true` if the `$value` is a `string` that can be cast to `int`, `false` otherwise.
-     */
-    public static function is_integer(string $value): bool
-    {
-        return \preg_match('/^-?\d+$/', $value) === 1;
-    }
-
-    /**
      * Checks if the given value is a string list.
      * @param mixed $value
      * @phpstan-assert-if-true string[] $value
      * @return bool `true` if the `$value` is an `array` of `string`, `false` otherwise.
      */
-    public static function is_string_array(mixed $value): bool
+    public static function isStringArray(mixed $value): bool
     {
         return \is_array($value) && \array_is_list($value) && \array_all($value, fn($value) => \is_string($value));
     }
@@ -50,7 +40,7 @@ class Helpers
      * @phpstan-assert-if-true array{float|int,float|int}[][] $value
      * @return bool `true` if the `$value` is a signature, `false` otherwise.
      */
-    public static function is_signature(mixed $value): bool
+    public static function isSignature(mixed $value): bool
     {
         return (
             \is_array($value) &&
@@ -80,5 +70,19 @@ class Helpers
                 )
             )
         );
+    }
+
+    /**
+     * Parses a given `string` according to a strict format.
+     * @param string $format The date/time format `string`.
+     * @param string $value The input `string`.
+     * @return \DateTimeImmutable|null Returns `\DateTimeImmutable` if the value matches the format, `null` otherwise.
+     */
+    public static function parseDateTime(string $format, string $value): ?\DateTimeImmutable
+    {
+        $date = \DateTimeImmutable::createFromFormat('!' . $format, $value, new \DateTimeZone('UTC'));
+        return $date !== false && $date->format($format) === $value
+            ? $date
+            : null;
     }
 }

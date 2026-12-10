@@ -183,13 +183,11 @@ class Database
     public static function queryInt(string $query, ?array $params = null): ?int
     {
         $value = self::queryValue($query, $params);
-        if ($value === null || \is_int($value)) {
-            return $value;
+        if ($value === null) {
+            return null;
         }
-        if (!\is_string($value) || !Helpers::is_integer($value)) {
-            throw new \UnexpectedValueException('int expected');
-        }
-        return (int)$value;
+        return \filter_var($value, \FILTER_VALIDATE_INT, ['flags' => \FILTER_NULL_ON_FAILURE])
+            ?? throw new \UnexpectedValueException('int expected');
     }
 
     /**
@@ -265,8 +263,8 @@ class Database
     public static function queryStrings(string $query, ?array $params = null): array
     {
         $array = self::queryArray($query, $params);
-        if (!Helpers::is_string_array($array)) {
-            throw new \UnexpectedValueException('string expected');
+        if (!Helpers::isStringArray($array)) {
+            throw new \UnexpectedValueException('string array expected');
         }
         return $array;
     }
