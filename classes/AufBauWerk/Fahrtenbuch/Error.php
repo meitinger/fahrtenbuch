@@ -41,7 +41,7 @@ class Error
         }
     }
 
-    public static function handleException(\Throwable $ex): void
+    private static function handleException(\Throwable $ex): void
     {
         self::logException($ex);
         @\http_response_code(500);
