@@ -39,7 +39,7 @@ Einfache Web-App zur digitalen Erfassung von Fahrten als Ersatz für ein analoge
 
 ## 📜 Clientkonfiguration
 
-Das folgende Code-Snippet kann als Basis für die eigene `./js/settings.mjs` verwendet werden:
+Das folgende Code-Snippet kann als Basis für die eigene `./js/settings.js` verwendet werden:
 
 ```javascript
 export const AUTOCOMPLETE_ITEMS = 5;
